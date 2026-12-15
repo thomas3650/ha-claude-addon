@@ -399,7 +399,9 @@ notifies() { grep -c ha_claude_job_notify "$SENT/args" 2>/dev/null || true; }
   export HC_CLAUDE_BIN="$BATS_TEST_TMPDIR/bin/claude"
   mqtt_config
   job_file price
-  jq -n '{first_seen: "2026-11-18", status: "ok", last_run: 100, last_end: 110, notify: true, notify_rose: true}' > "$HC_JOB_STATE/price.json"
+  # first_seen is today: a fixed date would let the 28-day limit on a job's end
+  # make the job invalid, and the run would never start.
+  jq -n --arg today "$TODAY" '{first_seen: $today, status: "ok", last_run: 100, last_end: 110, notify: true, notify_rose: true}' > "$HC_JOB_STATE/price.json"
   jobs_tick
   [ "$(jq -r .status "$HC_JOB_STATE/price.json")" = running ]
   [ "$(jq -r .notify_rose "$HC_JOB_STATE/price.json")" = false ]
