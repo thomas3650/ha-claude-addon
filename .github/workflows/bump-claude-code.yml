@@ -47,4 +47,12 @@ jobs:
           git checkout -b "$branch"
           git commit -am "$title"
           git push origin "$branch"
-          gh pr create --title "$title" --body "Moves what the Dockerfile pins to what is current: Claude Code $claude, and the digests of \`node:22-bookworm-slim\` and \`ubuntu:24.04\`. The diff shows which of the three changed. The checks do not run by themselves on a pull request this workflow opens: close and reopen it to run them, and check that the add-on still works after installing this version."
+          new="$(gh pr create --title "$title" --body "Moves what the Dockerfile pins to what is current: Claude Code $claude, and the digests of \`node:22-bookworm-slim\` and \`ubuntu:24.04\`. The diff shows which of the three changed. The checks do not run by themselves on a pull request this workflow opens: close and reopen it to run them, and check that the add-on still works after installing this version." | grep -oE '[0-9]+$')"
+
+          # Each bump sets the same pins to what is current, so the pull request just
+          # opened replaces any earlier one this workflow opened and nobody merged.
+          gh pr list --state open --author app/github-actions --json number,headRefName \
+            | jq -r --arg branch "$branch" '.[] | select(.headRefName | startswith("bump-")) | select(.headRefName != $branch) | .number' \
+            | while read -r old; do
+                gh pr close "$old" --delete-branch --comment "Superseded by #$new."
+              done
