@@ -1,12 +1,12 @@
 # Both base images are named by digest, so the same Dockerfile builds the
 # same image on any day. The weekly workflow moves them, with Claude Code.
-FROM node:22-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d AS node
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS node
 
-FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 ARG BUILD_VERSION=dev
 ARG BUILD_ARCH=unknown
-ARG CLAUDE_CODE_VERSION=2.1.319
+ARG CLAUDE_CODE_VERSION=2.1.353
 ARG PLAYWRIGHT_MCP_VERSION=0.0.84
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
